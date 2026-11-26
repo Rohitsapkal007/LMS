@@ -14,6 +14,8 @@ namespace LMS.Backend.Data
         public DbSet<Course> courses { get; set; }
         public DbSet<GeneralAudit> generalAudit { get; set; }
         public DbSet<Enrollment> enrollments { get; set; }
+        public DbSet<CourseContent> courseContent { get; set; }
+        public DbSet<StudentCourseLearning> studentCourseLearnings { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

@@ -1,9 +1,8 @@
 import { Injectable } from "@angular/core";
 import { Observable } from "rxjs";
-import { EnrolledCourses } from "../shared/models/enrolledCourses";
 import { HttpClient } from "@angular/common/http";
 import { environment } from "../../environments/environments";
-import { EnrolledStudent, Enrollment } from "../shared/models/enrollment.model";
+import { EnrolledCourses, EnrolledStudent, Enrollment } from "../shared/models/enrollment.model";
 
 @Injectable({ providedIn: 'root' })
 

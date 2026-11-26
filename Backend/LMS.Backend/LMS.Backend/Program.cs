@@ -2,11 +2,13 @@ using FluentValidation;
 using LMS.Backend.Data;
 using LMS.Backend.DTOs.Domain.Course;
 using LMS.Backend.Models.Domain;
+using LMS.Backend.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using Microsoft.AspNetCore.Http.Features;
 
 namespace LMS.Backend
 {
@@ -56,6 +58,16 @@ namespace LMS.Backend
             builder.Services.AddSwaggerGen();
             builder.Services.AddRouting(options => options.LowercaseUrls = true);
             builder.Services.AddValidatorsFromAssemblyContaining<CourseValidator>();
+            builder.Services.AddScoped<BlobStorageService>();
+            builder.Services.Configure<FormOptions>(options =>
+            {
+                options.MultipartBodyLengthLimit = 2147483648;
+            });
+
+            builder.WebHost.ConfigureKestrel(options =>
+            {
+                options.Limits.MaxRequestBodySize = 2147483648;
+            });
 
             var app = builder.Build();
 

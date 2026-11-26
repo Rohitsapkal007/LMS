@@ -11,6 +11,7 @@ export const routes: Routes = [
     { path: 'progress', loadComponent: () => import('./features/student/progress/progress').then(m => m.Progress), canActivate: [AuthGuard] },
     { path: 'quizzes', loadComponent: () => import('./features/student/quizzes/quizzes').then(m => m.Quizzes), canActivate: [AuthGuard] },
     { path: 'student-courses', loadComponent: () => import('./features/student/student-courses/student-courses').then(m => m.StudentCourses), canActivate: [AuthGuard] },
+    { path: 'student-courses/course-learning/:courseId', loadComponent: () => import('./features/student/student-courses/course-learning/course-learning').then(m=>m.CourseLearning),canActivate: [AuthGuard]},
     //Instructor
     { path: 'enrollments', loadComponent: () => import('./features/instructor/enrollments/enrollments').then(m => m.Enrollments), canActivate: [AuthGuard] },
     { path: 'enrollments/enrolled-student/:courseId', loadComponent: () => import('./features/instructor/enrollments/enrolled-students/enrolled-students').then(m => m.EnrolledStudents), canActivate: [AuthGuard] },

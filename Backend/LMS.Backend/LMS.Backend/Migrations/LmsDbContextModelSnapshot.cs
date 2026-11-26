@@ -146,6 +146,43 @@ namespace LMS.Backend.Migrations
                     b.ToTable("courses");
                 });
 
+            modelBuilder.Entity("LMS.Backend.Models.Domain.CourseContent", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FileUrl")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseId");
+
+                    b.ToTable("courseContent");
+                });
+
             modelBuilder.Entity("LMS.Backend.Models.Domain.Enrollment", b =>
                 {
                     b.Property<int>("EnrollmentId")
@@ -184,6 +221,54 @@ namespace LMS.Backend.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("enrollments");
+                });
+
+            modelBuilder.Entity("LMS.Backend.Models.Domain.StudentCourseLearning", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ContentId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CourseContentId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("EnrollmentId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("LastViewedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("WatchedSeconds")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseContentId");
+
+                    b.HasIndex("CourseId");
+
+                    b.HasIndex("EnrollmentId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("studentCourseLearnings");
                 });
 
             modelBuilder.Entity("LMS.Backend.Models.Domain.User", b =>
@@ -416,6 +501,15 @@ namespace LMS.Backend.Migrations
                     b.Navigation("Instructor");
                 });
 
+            modelBuilder.Entity("LMS.Backend.Models.Domain.CourseContent", b =>
+                {
+                    b.HasOne("LMS.Backend.Models.Domain.Course", null)
+                        .WithMany("CourseContent")
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("LMS.Backend.Models.Domain.Enrollment", b =>
                 {
                     b.HasOne("LMS.Backend.Models.Domain.Course", "Course")
@@ -433,6 +527,27 @@ namespace LMS.Backend.Migrations
                     b.Navigation("Course");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("LMS.Backend.Models.Domain.StudentCourseLearning", b =>
+                {
+                    b.HasOne("LMS.Backend.Models.Domain.CourseContent", null)
+                        .WithMany("studentCourseLearnings")
+                        .HasForeignKey("CourseContentId");
+
+                    b.HasOne("LMS.Backend.Models.Domain.Course", null)
+                        .WithMany("studentCourseLearnings")
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("LMS.Backend.Models.Domain.Enrollment", null)
+                        .WithMany("studentCourseLearnings")
+                        .HasForeignKey("EnrollmentId");
+
+                    b.HasOne("LMS.Backend.Models.Domain.User", null)
+                        .WithMany("studentCourseLearnings")
+                        .HasForeignKey("UserId");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
@@ -488,14 +603,30 @@ namespace LMS.Backend.Migrations
 
             modelBuilder.Entity("LMS.Backend.Models.Domain.Course", b =>
                 {
+                    b.Navigation("CourseContent");
+
                     b.Navigation("Enrollment");
 
                     b.Navigation("GeneralAudit");
+
+                    b.Navigation("studentCourseLearnings");
+                });
+
+            modelBuilder.Entity("LMS.Backend.Models.Domain.CourseContent", b =>
+                {
+                    b.Navigation("studentCourseLearnings");
+                });
+
+            modelBuilder.Entity("LMS.Backend.Models.Domain.Enrollment", b =>
+                {
+                    b.Navigation("studentCourseLearnings");
                 });
 
             modelBuilder.Entity("LMS.Backend.Models.Domain.User", b =>
                 {
                     b.Navigation("Enrollment");
+
+                    b.Navigation("studentCourseLearnings");
                 });
 #pragma warning restore 612, 618
         }

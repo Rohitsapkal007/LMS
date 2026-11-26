@@ -62,7 +62,6 @@ export class EditCourse implements OnInit {
     this.courseStatus = course.status;
     this.thumbnailPreview = environment.apiUrl + course.thumbnailUrl;
     this.selectedThumbnail = null;
-    console.log(course.thumbnailUrl);
     this.applyStatusValidation(course.status)
     this.cdr.markForCheck();
   }
@@ -118,10 +117,6 @@ export class EditCourse implements OnInit {
 
     if (this.selectedThumbnail)
       course.append('thumbnail', this.selectedThumbnail);
-
-     for (const [key, value] of course.entries()) {
-    console.log(key, value);
-    }
 
     this.courseService.updateCourse(this.courseId, course).subscribe({
       next: () => {

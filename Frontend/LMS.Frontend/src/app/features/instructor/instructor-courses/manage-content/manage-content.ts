@@ -6,6 +6,10 @@ import { ActivatedRoute, Router } from '@angular/router';
 import Swal from 'sweetalert2';
 import { ViewChild, ElementRef } from '@angular/core';
 import { CourseServices } from '../../../../services/course.services';
+import { HttpEventType } from '@angular/common/http';
+import { catchError, of } from 'rxjs';
+import { courseContentModel } from '../../../../shared/models/courseContent.model';
+import { CommonService } from '../../../../services/common.services';
 
 @Component({
   imports: [CommonModule, FormsModule],
@@ -16,40 +20,53 @@ import { CourseServices } from '../../../../services/course.services';
 })
 
 export class ManageContent implements OnInit {
-  @ViewChild('videoInput')
-  videoInput!: ElementRef<HTMLInputElement>;
-
-  @ViewChild('resourceInput')
-  resourceInput!: ElementRef<HTMLInputElement>;
-
+  private resourceFileInput?: HTMLInputElement;
+  private videoFileInput?: HTMLInputElement;
   courseid!: number;
   activeTab = 'videos';
   videoTitle: string = '';
   selectedVideo: File | null = null;
   selectedResource: File | null = null;
-  videos: any[] = [];
-  resources: any[] = [];
+  videos: courseContentModel[] = [];
+  resources: courseContentModel[] = [];
+  uploadProgress = 0;
+  isUploading = false;
 
-  constructor(private activatedRoute: ActivatedRoute, 
-    private cdr: ChangeDetectorRef, 
-    private courseServices : CourseServices,
-    private router: Router) { }
+  constructor(private activatedRoute: ActivatedRoute,
+    private cdr: ChangeDetectorRef,
+    private courseServices: CourseServices,
+    private router: Router,
+    private commonService: CommonService) { }
 
   ngOnInit(): void {
     this.courseid = Number(this.activatedRoute.snapshot.paramMap.get('courseId'));
+    this.loadCourseContents();
   }
 
-  get videoCount(): number {
-    return this.videos.length;
-  }
+  loadCourseContents(): void {
 
-  get resourceCount(): number {
-    return this.resources.length;
+    this.courseServices.loadCourseContents(this.courseid).subscribe({
+      next: (data: any[]) => {
+        if (!data) {
+          this.videos = [];
+          this.resources = [];
+          return;
+        }
+
+        this.videos = data.filter(x => x.contentType.includes('video'));
+        this.resources = data.filter(x => !x.contentType.includes('video'));
+        this.cdr.markForCheck();
+
+      },
+      error: (err) => {
+        Swal.fire('Error!', 'Failed to load course content data' + err.error, 'error');
+      }
+    })
   }
 
   get canSubmit(): boolean {
-    return this.videoCount > 0 &&
-      this.resourceCount > 0;
+    return this.videos.length > 0 &&
+      this.resources.length > 0;
   }
 
   onVideoSelected(event: any): void {
@@ -58,16 +75,18 @@ export class ManageContent implements OnInit {
     if (input.files?.length) {
       this.selectedVideo = input.files[0];
     }
+    this.videoFileInput = input;
   }
 
   addVideo(): void {
     var videoLength = this.videos.length;
     const formData = new FormData();
+    const metaFormData = new FormData();
     if (videoLength >= 1) {
-      var video = this.videos.find(v => (v.title.toLowerCase() == this.videoTitle.toLowerCase() || v.fileName.toLowerCase() == this.selectedVideo?.name.toLowerCase()));
+      var video = this.videos.find(v => (v.title!.toLowerCase() == this.videoTitle.toLowerCase() || v.fileName!.toLowerCase() == this.selectedVideo?.name.toLowerCase()));
       if (video) {
         Swal.fire('validation', 'Duplicate title or fileName is not allowed', 'warning');
-        return
+        return;
       }
     }
     if (!this.videoTitle.trim()) {
@@ -80,29 +99,59 @@ export class ManageContent implements OnInit {
       return;
     }
 
-    this.videos.push({
-      id: videoLength + 1,
-      title: this.videoTitle,
-      fileName: this.selectedVideo.name,
-      file: this.selectedVideo
-    });
- 
-    formData.append('title', this.videoTitle);
-    formData.append('video', this.selectedVideo!);
+    formData.append('fileName', this.selectedVideo!.name);
+    formData.append('containerName', "videos");
 
-    this.courseServices.uploadVideo(this.courseid, formData).subscribe({
-      next: (response: any) => {
-        this.resources.push(response);
-        this.videoTitle = '';
-        this.selectedResource = null;
-        this.videoInput.nativeElement.value = '';
+    this.isUploading = true;
+    this.uploadProgress = 0;
 
-        Swal.fire('Success', 'Video uploaded Successfully', 'success');
-      },
-      error: err=> {
-        Swal.fire('Failed', err.error , 'error' );
-      }
-    });
+    this.commonService.generateUploadUrl(formData)
+      .subscribe({
+        next: generateUploadUrl => {
+
+          this.commonService.uploadBlockBlob(generateUploadUrl.sasUrl, this.selectedVideo!)
+            .subscribe({
+              next: event => {
+                if (event.type === HttpEventType.UploadProgress) {
+                  this.uploadProgress = Math.round(100 * event.loaded / (event.total || 1));
+                  this.cdr.detectChanges();
+                }
+
+                if (event.type === HttpEventType.Response) {
+                  this.isUploading = false;
+
+                  metaFormData.append('courseId', this.courseid.toString());
+                  metaFormData.append('title', this.videoTitle);
+                  metaFormData.append('fileUrl', generateUploadUrl.blobUrl);
+                  metaFormData.append('fileName', this.selectedVideo!.name);
+                  metaFormData.append('contentType', this.selectedVideo!.type);
+
+                  this.commonService.saveMetadata(metaFormData)
+                    .subscribe({
+                      next: () => {
+                        Swal.fire('Success', 'Video uploaded', 'success');
+                        if (this.videoFileInput)
+                          this.videoFileInput.value = '';
+                        this.selectedVideo = null;
+                        this.videoTitle = '';
+                        this.loadCourseContents();
+                      },
+                      error: err => {
+                        Swal.fire('Failed', `Something went wrong : ${err} `, 'error');
+                      }
+                    });
+
+                }
+              },
+              error: err => {
+                Swal.fire('Failed', `Something went wrong : ${err.error} `, 'error');
+              }
+            });
+        },
+        error: err => {
+          Swal.fire('Failed', `Something went wrong : ${err.error} `, 'error');
+        }
+      });
   }
 
   deleteVideo(videoId: number): void {
@@ -122,9 +171,16 @@ export class ManageContent implements OnInit {
           cancelButtonColor: '#3085d6'
         }).then((result) => {
           if (result.isConfirmed) {
-            this.videos = this.videos.filter(v => v.id != videoId);
-            Swal.fire('Success', 'Video deleted successfully', 'success');
-            this.cdr.markForCheck();
+            this.courseServices.deleteCourseContents(videoId).subscribe({
+              next: () => {
+                Swal.fire('Success', 'Video deleted successfully', 'success');
+                this.videos = this.videos.filter(v => v.id != videoId);
+                this.cdr.markForCheck();
+              },
+              error: (err) => {
+                Swal.fire('Failed!', 'Failed to delete the video', 'error');
+              }
+            })
           }
         })
       }
@@ -140,13 +196,15 @@ export class ManageContent implements OnInit {
     if (input.files?.length) {
       this.selectedResource = input.files[0];
     }
+
+    this.resourceFileInput = input;
   }
 
   addResource(): any {
     const formData = new FormData();
     var length = this.resources.length;
     if (length >= 1) {
-      var video = this.resources.find(v => v.fileName.toLowerCase() == this.selectedResource?.name.toLowerCase());
+      var video = this.resources.find(v => v.fileName!.toLowerCase() == this.selectedResource?.name.toLowerCase());
       if (video) {
         Swal.fire('Validation', 'Duplicate fileName is not allowed', 'warning');
         return;
@@ -158,20 +216,34 @@ export class ManageContent implements OnInit {
       return;
     }
 
-    formData.append('resource', this.selectedResource!)
+    formData.append('fileName', "");
+    formData.append('content', this.selectedResource!);
+    formData.append('containerName', "resources");
 
-    this.courseServices.uploadResource(this.courseid, formData).subscribe({
-      next: (response:any) => {
-        this.resources.push(response);
+    this.isUploading = true;
+    this.uploadProgress = 0;
 
-        this.selectedResource = null;
-        this.resourceInput.nativeElement.value = '';
-        Swal.fire('Success', 'Video uploaded successfully', 'success');
+    this.courseServices.uploadContent(this.courseid, formData).subscribe({
+      next: event => {
+        if (event.type === HttpEventType.UploadProgress) {
+          this.uploadProgress = Math.round(100 * event.loaded / (event.total || 1));
+          this.cdr.detectChanges();
+        }
+
+        if (event.type === HttpEventType.Response) {
+          if (this.resourceFileInput)
+            this.resourceFileInput.value = '';
+          this.isUploading = false;
+          this.selectedResource = null;
+          Swal.fire('Success', 'Resource uploaded successfully', 'success');
+          this.loadCourseContents();
+          this.cdr.detectChanges();
+        }
       },
       error: err => {
         Swal.fire('Failed', err.error, 'error');
       }
-    }) 
+    })
   }
 
   deleteResourse(resourceId: number): void {
@@ -193,9 +265,16 @@ export class ManageContent implements OnInit {
             cancelButtonColor: '#3085d6'
           }).then((result) => {
             if (result.isConfirmed) {
-              this.resources = this.resources.filter(r => r.id != resourceId);
-              Swal.fire('Success', 'Resource deleted successfully', 'success');
-              this.cdr.markForCheck();
+              this.courseServices.deleteCourseContents(resourceId).subscribe({
+                next: () => {
+                  Swal.fire('Success', 'Resource deleted successfully', 'success');
+                  this.resources = this.resources.filter(r => r.id != resourceId);
+                  this.cdr.markForCheck();
+                },
+                error: (err) => {
+                  Swal.fire('Failed!', 'Failed to delete the resource', 'error');
+                }
+              })
             }
           });
         }
@@ -210,12 +289,12 @@ export class ManageContent implements OnInit {
 
   submitForApproval(): void {
     this.courseServices.UpdateCoursesStatustoPending(this.courseid).subscribe({
-          next: ()=>{
-            Swal.fire('Success!', 'Course Submitted for approval','success');
-            this.router.navigate(['instructor-courses']);
-            this.cdr.markForCheck();
-          },
-          error: () => Swal.fire('Failed!', 'Failed to Submit the Course for approval', 'error')
-        })
+      next: () => {
+        Swal.fire('Success!', 'Course Submitted for approval', 'success');
+        this.router.navigate(['instructor-courses']);
+        this.cdr.markForCheck();
+      },
+      error: () => Swal.fire('Failed!', 'Failed to Submit the Course for approval', 'error')
+    })
   }
 }

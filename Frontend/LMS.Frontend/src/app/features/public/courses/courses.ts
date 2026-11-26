@@ -26,7 +26,6 @@ export class Courses {
   ngOnInit(): void {
     this.courseService.getCourses().subscribe({
       next: (data) => {
-        console.log(data);
         this.courses.set(data);
         this.isLoading.set(false);
       },

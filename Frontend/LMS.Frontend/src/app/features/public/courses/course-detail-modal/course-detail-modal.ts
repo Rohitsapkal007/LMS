@@ -35,7 +35,7 @@ export class CourseDetailModal implements OnInit{
       next: () => {
         Swal.fire('Enrolled!', 'Course has been Created Successfully.', 'success')
       },
-      error: (err) => {Swal.fire('Failed!', err.error, 'error'); console.log(err)}
+      error: (err) => {Swal.fire('Failed!', err.error, 'error'); }
     })
     this.dialogRef.close();
   }

@@ -16,5 +16,6 @@ namespace LMS.Backend.Models.Domain
         public string PaymentStatus { get; set; } = "Paid";
         public User User { get; set; }
         public Course Course { get; set; }
+        public ICollection<StudentCourseLearning> studentCourseLearnings { get; set; }
     }
 }

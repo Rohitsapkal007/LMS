@@ -27,7 +27,6 @@ export class EnrolledStudents implements OnInit {
 
   getEnrolledStudentDetails(): void {
     this.enrolledStudentData$ = this.enrollmentQueryService.getEnrolledStudentDetails(this.courseId).pipe(catchError(err => {
-      console.log(err);
       Swal.fire('Error!', 'Failed to load the courses: ' + err.error, 'error')
       return of([]);
     }));

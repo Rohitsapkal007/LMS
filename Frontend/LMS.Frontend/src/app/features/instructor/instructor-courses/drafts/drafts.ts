@@ -3,8 +3,8 @@ import { catchError, Observable, of } from 'rxjs';
 import { CourseServices } from '../../../../services/course.services';
 import { CommonModule } from '@angular/common';
 import Swal from 'sweetalert2';
-import { CoursesbyStatus } from '../../../../shared/models/CoursesbyStatus.model';
 import { Router } from '@angular/router';
+import { CoursesbyStatus } from '../../../../shared/models/course.model';
 
 @Component({
   imports: [CommonModule],
@@ -24,14 +24,13 @@ export class Drafts implements OnInit {
 
   loadDraftedCourses(): void {
     this.draftedCourses$ = this.courseService.getInstructorCoursesbyStatus("Draft").pipe(catchError(err => {
-      Swal.fire('Error!', 'Failed to load the courses with draft status: ' + err.error, 'error')
+      Swal.fire('Error!', 'Failed to load the courses with draft status: ' + err.error, 'error');
       return of([]);
     }));
   }
 
   editCourse(courseId: number, course: CoursesbyStatus): void {
-    console.log(course);
-    this.router.navigate(['instructor-courses/edit-course', courseId], {state: {course}})
+    this.router.navigate(['instructor-courses/edit-course', courseId], {state: {course}});
   }
 
 
@@ -47,6 +46,6 @@ export class Drafts implements OnInit {
   }
 
   manageCourseContent(courseId: number): void{
-    this.router.navigate(['/instructor-courses/manage-content', courseId])
+    this.router.navigate(['/instructor-courses/manage-content', courseId]);
   }
 }

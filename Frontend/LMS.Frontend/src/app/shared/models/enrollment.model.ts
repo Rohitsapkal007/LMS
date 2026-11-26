@@ -13,3 +13,15 @@ export interface EnrolledStudent{
     progress : number,
     status : string
 }
+
+export interface EnrolledCourses{
+    courseId : number,
+    thumbnailUrl : string,
+    title : string,
+    description : string,
+    syllabus : string,
+    duration : number,
+    status : string,
+    purchaseDate : Date,
+    progress : number
+}

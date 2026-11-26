@@ -1,11 +1,11 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CourseServices } from '../../../services/course.services';
-import { CoursesbyStatus } from '../../../shared/models/CoursesbyStatus.model';
 import { catchError, Observable, of } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
 import { AuthService } from '../../../core/auth/auth.service';
 import Swal from 'sweetalert2';
+import { CoursesbyStatus } from '../../../shared/models/course.model';
 
 @Component({
   selector: 'app-course-approval',

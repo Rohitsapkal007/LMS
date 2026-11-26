@@ -2,9 +2,9 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { environment } from '../../environments/environments';
 import { Observable } from 'rxjs';
-import { Course } from '../shared/models/course.model';
-import { CoursesbyStatus } from '../shared/models/CoursesbyStatus.model';
+import { Course, CoursesbyStatus } from '../shared/models/course.model';
 import { Response } from '../models/Response.model';
+import { courseContentModel, CourseContentLearningModel } from '../shared/models/courseContent.model';
 
 @Injectable({
   providedIn: 'root',
@@ -35,11 +35,11 @@ export class CourseServices {
   }
 
   getCoursesbyStatus(status: string) : Observable<CoursesbyStatus[]>{
-    return this.http.get<CoursesbyStatus[]>(`${this.apiUrl}/courses?status=${status}`,);
+    return this.http.get<CoursesbyStatus[]>(`${this.apiUrl}/courses?status=${status}`);
   }
 
   getInstructorCoursesbyStatus(status: string) : Observable<CoursesbyStatus[]>{
-    return this.http.get<CoursesbyStatus[]>(`${this.apiUrl}/instructor-courses?status=${status}`,);
+    return this.http.get<CoursesbyStatus[]>(`${this.apiUrl}/instructor-courses?status=${status}`);
   }
 
   UpdateCoursesStatustoDraft(courseId: number) : Observable<void>
@@ -67,25 +67,29 @@ export class CourseServices {
     return this.http.patch<void>(`${this.apiUrl}/${courseId}/deactive`,{})
   }
 
-  uploadVideo(courseId:number, formData: FormData)
+  uploadContent(courseId:number, formData: FormData)
   {
-    return this.http.post(`${this.apiUrl}/${courseId}/videos`, formData);
+    return this.http.post(`${this.apiUrl}/${courseId}/content`
+      , formData
+      ,{reportProgress: true, observe: 'events'}
+    );
   }
 
-  uploadResource(courseId:number, formData: FormData)
-  {
-    return this.http.post(`${this.apiUrl}/${courseId}/resources`, formData);
+  loadCourseContents(id : number) : Observable<courseContentModel[]> {
+    return this.http.get<courseContentModel[]>(`${this.apiUrl}/content/${id}`);
   }
 
-  deleteVideo(courseId:Number)
-  {
-
+  deleteCourseContents(id : number) : Observable<courseContentModel[]> {
+    return this.http.delete<courseContentModel[]>(`${this.apiUrl}/content/${id}`);
   }
 
-  deleteResource(courseid:number)
-  {
-
+  getStudentCourseLearning(id : number) : Observable<CourseContentLearningModel>{
+    return this.http.get<CourseContentLearningModel>(`${this.apiUrl}/course-learning/${id}`)
   }
 
-
+  insertStudentCourseLearning(formData : FormData)
+  {
+    console.log(`${this.apiUrl}/course-learning`);
+    return this.http.post(`${this.apiUrl}/course-learning`, formData);
+  }
 }

@@ -1,11 +1,10 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
-import { CoursesbyStatus } from '../../../../shared/models/CoursesbyStatus.model';
 import { catchError, Observable, of } from 'rxjs';
 import { CourseServices } from '../../../../services/course.services';
 import Swal from 'sweetalert2';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { Course } from '../../../../shared/models/course.model';
+import { Course, CoursesbyStatus } from '../../../../shared/models/course.model';
 
 @Component({
   imports: [CommonModule],

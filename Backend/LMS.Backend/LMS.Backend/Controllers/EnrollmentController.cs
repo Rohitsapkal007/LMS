@@ -37,6 +37,7 @@ namespace LMS.Backend.Controllers
                     .Select(e => new
                     {
                         e.Course.CourseId,
+                        e.Course.ThumbnailUrl,
                         e.Course.Title,
                         e.Course.Description,
                         e.Course.Syllabus,
@@ -124,7 +125,7 @@ namespace LMS.Backend.Controllers
                 UserId = userId,
                 CourseId = courseId,
                 PurchaseDate = DateTime.UtcNow,
-                Status = "Active",
+                Status = "Not Started",
                 Progress = 0,
                 PaymentStatus = "Paid"
             };

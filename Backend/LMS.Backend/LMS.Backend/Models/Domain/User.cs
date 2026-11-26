@@ -13,5 +13,6 @@ namespace LMS.Backend.Models.Domain
         ICollection<Course> Course { get; set; }
         ICollection<GeneralAudit> GeneralAudit { get; set; }
         public ICollection<Enrollment> Enrollment { get; set; }
+        public ICollection<StudentCourseLearning> studentCourseLearnings { get; set; }
     }
 }

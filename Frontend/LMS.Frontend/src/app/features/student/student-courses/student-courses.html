@@ -1,48 +1,87 @@
+<div class="container">
 
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Course Title</th>
-            <th>Description</th>
-            <th>Enrolled On</th>
-            <th>Progress</th>
-            <th>Status</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        @for (course of courses$|async; track course.courseId) {
-        <tr>
-            <td>{{ course.title }}</td>
-            <td>{{ course.description }}</td>
-            <td>{{ course.purchaseDate | date:'mediumDate' }}</td>
-            <td>
-                <div class="progress">
-                    <div class="progress-bar" role="progressbar" [style.width.%]="course.progress || 0"></div>
+    @for (course of courses$ | async; track course.courseId) {
+
+    <div class="card course-card shadow-sm mb-3">
+        <div class="row g-0 align-items-center">
+            <!-- Thumbnail -->
+            <div class="col-md-3">
+                <img [src]="apiUrl + course.thumbnailUrl" class="img-fluid course-image" alt="Course Thumbnail">
+            </div>
+
+            <!-- Course Info -->
+            <div class="col-md-6">
+                <div class="card-body">
+                    <h5 class="card-title fw-bold mb-2">
+                        {{ course.title }}
+                    </h5>
+                    <p class="text-muted small mb-2">
+                        {{ course.description }}
+                    </p>
+                    <div class="mb-2">
+                        <small class="text-secondary">
+                            Enrolled: {{ course.purchaseDate | date:'mediumDate' }}
+                        </small>
+                    </div>
+                    <div class="mb-2">
+                        <small class="fw-semibold">
+                            {{ course.progress || 0 }}% Complete
+                        </small>
+                        <div class="progress mt-1">
+                            <div class="progress-bar bg-primary" role="progressbar"
+                                [style.width.%]="course.progress || 0">
+                            </div>
+                        </div>
+                    </div>
+
+                    @if(course.status === 'Active'){
+                    <span class="badge bg-success">
+                        Active
+                    </span>
+                    }
+                    @else if(course.status === 'Completed'){
+                    <span class="badge bg-primary">
+                        Completed
+                    </span>
+                    }
+                    @else if(course.status === 'Cancelled'){
+                    <span class="badge bg-danger">
+                        Cancelled
+                    </span>
+                    }
                 </div>
-            </td>
-            <td>
-                @if (course.status === 'Active') {
-                <span class="badge bg-success">Active</span>
-                }
-                @else if (course.status === 'Completed') {
-                <span class="badge bg-secondary">Completed</span>
-                }
-                @else if (course.status === 'Cancelled') {
-                <span class="badge bg-danger">Cancelled</span>
-                }
-            </td>
-            <td>
-                <button class="btn btn-primary btn-sm">View</button>
-                @if(course.status === 'Completed')
-                {
-                <button class="btn btn-success btn-sm"> Download Certificate </button>
-                }
-            </td>
-        </tr>
-        }
-        @empty {
-        <div>No Item to display</div>
-        }
-    </tbody>
-</table>
+            </div>
+
+            <!-- Actions -->
+            <div class="col-md-3">
+                <div class="card-body d-flex flex-column align-items-end justify-content-center">
+                    <button class="btn btn-primary mb-2" (click)="goToCourseLearning(course.courseId)">
+                        @if(course.status == "Not Started")
+                        {
+                            Not Started
+                        }
+                        @else{
+                            Continue Learning
+                        }
+                        
+                    </button>
+                    @if(course.status === 'Completed'){
+                    <button class="btn btn-success">
+                        Download Certificate
+                    </button>
+                    }
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    }
+
+    @empty {
+    <div class="alert alert-info">
+        No courses enrolled yet.
+    </div>
+    }
+
+</div>
